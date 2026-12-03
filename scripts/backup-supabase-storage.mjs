@@ -23,6 +23,8 @@ const endpoint = `https://${process.env.R2_ACCOUNT_ID}.r2.cloudflarestorage.com`
 const bucket = process.env.R2_BUCKET;
 const timestamp = new Date().toISOString().replaceAll(":", "-").replace(/\.\d{3}Z$/, "Z");
 const manifestKey = `storage/manifests/${timestamp.slice(0, 4)}/${timestamp.slice(5, 7)}/storage-manifest-${timestamp}.tsv`;
+const requestTimeout = 60_000;
+const concurrency = 8;
 
 async function aws(args, options = {}) {
 	return execFileAsync("aws", [...args, "--endpoint-url", endpoint], {
@@ -34,7 +36,7 @@ async function aws(args, options = {}) {
 async function getStorageKey() {
 	const response = await fetch(
 		`https://api.supabase.com/v1/projects/${projectRef}/api-keys?reveal=true`,
-		{ headers: { Authorization: `Bearer ${process.env.SUPABASE_ACCESS_TOKEN}` } },
+		{ headers: { Authorization: `Bearer ${process.env.SUPABASE_ACCESS_TOKEN}` }, signal: AbortSignal.timeout(requestTimeout) },
 	);
 	if (!response.ok) throw new Error(`Could not get Supabase API keys (${response.status})`);
 	const keys = await response.json();
@@ -74,8 +76,12 @@ function legacyTimestamp(key) {
 async function listObjects(apiKey) {
 	const objects = [];
 	const folders = [""];
+	const visitedFolders = new Set();
 	for (const prefix of folders) {
+		if (visitedFolders.has(prefix)) continue;
+		visitedFolders.add(prefix);
 		for (let offset = 0; ; offset += 100) {
+			console.log(`Listing Storage folder ${prefix || "/"} (offset ${offset})`);
 			const response = await fetch(`${supabaseUrl}/storage/v1/object/list/event_pics`, {
 				method: "POST",
 				headers: {
@@ -84,6 +90,7 @@ async function listObjects(apiKey) {
 					"Content-Type": "application/json",
 				},
 				body: JSON.stringify({ prefix, limit: 100, offset, sortBy: { column: "name", order: "asc" } }),
+				signal: AbortSignal.timeout(requestTimeout),
 			});
 			if (!response.ok) throw new Error(`Storage object listing failed (${response.status})`);
 			const page = await response.json();
@@ -93,6 +100,7 @@ async function listObjects(apiKey) {
 				if (item.id === null || item.id === undefined) folders.push(path);
 				else if (item.updated_at) objects.push({ ...item, name: path });
 			}
+			console.log(`Listed ${page.length} entries from ${prefix || "/"}; ${objects.length} files discovered`);
 			if (page.length < 100) break;
 		}
 	}
@@ -103,6 +111,7 @@ async function downloadObject(apiKey, name) {
 	const encodedName = name.split("/").map(encodeURIComponent).join("/");
 	const response = await fetch(`${supabaseUrl}/storage/v1/object/event_pics/${encodedName}`, {
 		headers: { apikey: apiKey, Authorization: `Bearer ${apiKey}` },
+		signal: AbortSignal.timeout(requestTimeout),
 	});
 	if (!response.ok) throw new Error(`Storage download failed for ${name} (${response.status})`);
 	return Buffer.from(await response.arrayBuffer());
@@ -113,36 +122,48 @@ const { entries: previous, key: previousKey } = await getLatestManifest();
 const cutoff = legacyTimestamp(previousKey);
 const objects = await listObjects(apiKey);
 if (objects.length === 0) throw new Error("No objects were found in event_pics");
+console.log(`Discovered ${objects.length} Storage objects; processing with concurrency ${concurrency}`);
 
-const manifest = [];
+const manifest = new Array(objects.length);
 let downloaded = 0;
 let reused = 0;
-for (const object of objects) {
-	const path = `event_pics/${object.name}`;
-	const old = previous.get(path);
-	const unchanged = old && (old.updatedAt
-		? old.updatedAt === object.updated_at
-		: cutoff && new Date(object.updated_at) <= new Date(cutoff));
-	let hash;
-	if (unchanged) {
-		hash = old.hash;
-		reused++;
-	} else {
-		const contents = await downloadObject(apiKey, object.name);
-		hash = createHash("sha256").update(contents).digest("hex");
-		const objectKey = `storage/objects/${hash.slice(0, 2)}/${hash}`;
-		const localFile = join("storage", path);
-		await mkdir(dirname(localFile), { recursive: true });
-		await writeFile(localFile, contents);
-		try {
-			await aws(["s3api", "head-object", "--bucket", bucket, "--key", objectKey]);
-		} catch {
-			await aws(["s3", "cp", localFile, `s3://${bucket}/${objectKey}`, "--only-show-errors"]);
+let nextIndex = 0;
+let completed = 0;
+async function worker() {
+	while (nextIndex < objects.length) {
+		const index = nextIndex++;
+		const object = objects[index];
+		const path = `event_pics/${object.name}`;
+		const old = previous.get(path);
+		const unchanged = old && (old.updatedAt
+			? old.updatedAt === object.updated_at
+			: cutoff && new Date(object.updated_at) <= new Date(cutoff));
+		let hash;
+		if (unchanged) {
+			hash = old.hash;
+			reused++;
+		} else {
+			const contents = await downloadObject(apiKey, object.name);
+			hash = createHash("sha256").update(contents).digest("hex");
+			const objectKey = `storage/objects/${hash.slice(0, 2)}/${hash}`;
+			const localFile = join("storage", path);
+			await mkdir(dirname(localFile), { recursive: true });
+			await writeFile(localFile, contents);
+			try {
+				await aws(["s3api", "head-object", "--bucket", bucket, "--key", objectKey]);
+			} catch {
+				await aws(["s3", "cp", localFile, `s3://${bucket}/${objectKey}`, "--only-show-errors"]);
+			}
+			downloaded++;
 		}
-		downloaded++;
+		manifest[index] = `${hash}\t${object.updated_at}\t${path}`;
+		completed++;
+		if (completed % 100 === 0 || completed === objects.length) {
+			console.log(`Processed ${completed}/${objects.length} Storage objects (${downloaded} downloaded, ${reused} reused)`);
+		}
 	}
-	manifest.push(`${hash}\t${object.updated_at}\t${path}`);
 }
+await Promise.all(Array.from({ length: Math.min(concurrency, objects.length) }, () => worker()));
 
 const manifestFile = "storage-manifest.tsv";
 await writeFile(manifestFile, `${manifest.join("\n")}\n`);
