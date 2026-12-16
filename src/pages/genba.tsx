@@ -17,6 +17,99 @@ type Venue = { id: string; keywords: string[] };
 const STORAGE_KEY = "wasuta-genba-log-v1";
 const PREFECTURES = "北海道 青森県 岩手県 宮城県 秋田県 山形県 福島県 茨城県 栃木県 群馬県 埼玉県 千葉県 東京都 神奈川県 新潟県 富山県 石川県 福井県 山梨県 長野県 岐阜県 静岡県 愛知県 三重県 滋賀県 京都府 大阪府 兵庫県 奈良県 和歌山県 鳥取県 島根県 岡山県 広島県 山口県 徳島県 香川県 愛媛県 高知県 福岡県 佐賀県 長崎県 熊本県 大分県 宮崎県 鹿児島県 沖縄県".split(" ");
 
+type ShareImageData = { year: string; events: number; days: number; areas: string[]; favorites: string[] };
+
+function drawWrappedText(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, maxWidth: number, lineHeight: number, maxLines: number) {
+	const lines: string[] = [];
+	let line = "";
+	for (const char of text) {
+		const next = line + char;
+		if (line && ctx.measureText(next).width > maxWidth) {
+			lines.push(line);
+			line = char;
+			if (lines.length === maxLines) break;
+		} else line = next;
+	}
+	if (lines.length < maxLines && line) lines.push(line);
+	if (lines.length === maxLines && text.length > lines.join("").length) {
+		let lastLine = lines[maxLines - 1];
+		while (lastLine && ctx.measureText(`${lastLine}…`).width > maxWidth) lastLine = lastLine.slice(0, -1);
+		lines[maxLines - 1] = `${lastLine}…`;
+	}
+	lines.forEach((value, index) => ctx.fillText(value, x, y + index * lineHeight));
+}
+
+async function createShareImage(data: ShareImageData) {
+	await document.fonts?.ready;
+	const canvas = document.createElement("canvas");
+	canvas.width = 1200;
+	canvas.height = 630;
+	const ctx = canvas.getContext("2d");
+	if (!ctx) throw new Error("共有画像を作成できませんでした");
+
+	const background = ctx.createLinearGradient(0, 0, 1200, 630);
+	background.addColorStop(0, "#fff7fb");
+	background.addColorStop(0.58, "#fff1f7");
+	background.addColorStop(1, "#f1effa");
+	ctx.fillStyle = background;
+	ctx.fillRect(0, 0, canvas.width, canvas.height);
+	ctx.fillStyle = "#f5a8c43d";
+	ctx.beginPath();
+	ctx.arc(1090, 72, 210, 0, Math.PI * 2);
+	ctx.fill();
+
+	ctx.fillStyle = "#a6537b";
+	ctx.font = '900 19px "Noto Sans JP", system-ui, sans-serif';
+	ctx.fillText("THE WORLD STANDARD · FAN LOG", 72, 58);
+	ctx.fillStyle = "#382b35";
+	ctx.font = '900 47px "Noto Sans JP", system-ui, sans-serif';
+	ctx.fillText("わーすた現場ログ", 72, 100);
+	ctx.fillStyle = "#d55d8d";
+	ctx.font = '900 35px "Noto Sans JP", system-ui, sans-serif';
+	ctx.fillText(data.year, 72, 160);
+
+	const metrics = [
+		{ value: String(data.events), label: "参加した現場" },
+		{ value: String(data.days), label: "参加日数" },
+		{ value: String(data.areas.length), label: "訪れたエリア" },
+	];
+	metrics.forEach((metric, index) => {
+		const x = 72 + index * 354;
+		ctx.fillStyle = "#ffffffd9";
+		ctx.beginPath();
+		ctx.roundRect(x, 230, 326, 152, 20);
+		ctx.fill();
+		ctx.fillStyle = "#c65482";
+		ctx.font = '900 64px "Noto Sans JP", system-ui, sans-serif';
+		ctx.fillText(metric.value, x + 24, 251);
+		ctx.fillStyle = "#746773";
+		ctx.font = '700 21px "Noto Sans JP", system-ui, sans-serif';
+		ctx.fillText(metric.label, x + 24, 331);
+	});
+
+	ctx.fillStyle = "#594c56";
+	ctx.font = '700 21px "Noto Sans JP", system-ui, sans-serif';
+	ctx.fillText("訪れたエリア", 72, 416);
+	ctx.fillStyle = "#746773";
+	ctx.font = '600 21px "Noto Sans JP", system-ui, sans-serif';
+	drawWrappedText(ctx, data.areas.length ? data.areas.join("・") : "これから記録しよう", 72, 452, 1056, 31, 2);
+	ctx.fillStyle = "#594c56";
+	ctx.font = '700 21px "Noto Sans JP", system-ui, sans-serif';
+	ctx.fillText("推しメン", 72, 528);
+	ctx.fillStyle = "#746773";
+	ctx.font = '600 21px "Noto Sans JP", system-ui, sans-serif';
+	ctx.fillText(data.favorites.length ? data.favorites.join("・") : "未設定", 190, 528);
+	ctx.fillStyle = "#a6537b";
+	ctx.font = '700 17px "Noto Sans JP", system-ui, sans-serif';
+	ctx.textAlign = "right";
+	ctx.fillText("#わーすた現場ログ  ·  wasuta-archive.com/genba", 1128, 574);
+	ctx.textAlign = "left";
+
+	const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
+	if (!blob) throw new Error("共有画像を作成できませんでした");
+	return new File([blob], `wasuta-genba-${data.year}.png`, { type: "image/png" });
+}
+
 const VENUE_AREAS: Record<string, string> = {
 	paris: "海外", madrid: "海外", bangkok: "海外", taipei: "海外", shanghai: "海外", hongkong: "海外", singapore: "海外", manila: "海外", hochiminh: "海外", kuala: "海外", montreal: "海外", losangeles: "海外", hawaii: "海外", brazil: "海外", mongolia: "海外", korea: "海外",
 	odaiba: "東京都", toyosu: "東京都", shinjuku: "東京都", shibuya: "東京都", harajuku: "東京都", shinagawa: "東京都", akasaka: "東京都", roppongi: "東京都", shinkiba: "東京都", ebisu: "東京都", akihabara: "東京都", yoyogi: "東京都", nakano: "東京都", daikanyama: "東京都", shirokane: "東京都", shimokitazawa: "東京都", ikebukuro: "東京都", tokyo_other: "東京都",
@@ -153,16 +246,39 @@ export default function GenbaPage() {
 		}
 		setShareFeedback("共有文をコピーしました");
 	};
-	const shareWithDevice = async () => {
-		if (navigator.share) {
-			try {
-				await navigator.share({ title: `わーすた現場ログ ${year}`, text: shareText });
-			} catch (cause) {
-				if (cause instanceof Error && cause.name !== "AbortError") setShareFeedback("共有を完了できませんでした");
-			}
-			return;
+	const getShareImage = () => createShareImage({ year, events: attendedEvents.length, days: attendedDays, areas: visitedAreas, favorites: favoriteNames });
+	const downloadShareImage = async () => {
+		try {
+			const file = await getShareImage();
+			const objectUrl = URL.createObjectURL(file);
+			const link = document.createElement("a");
+			link.href = objectUrl;
+			link.download = file.name;
+			link.click();
+			window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+			setShareFeedback("共有画像を保存しました");
+		} catch (cause) {
+			setShareFeedback(cause instanceof Error ? cause.message : "画像を保存できませんでした");
 		}
-		await copyShareText();
+	};
+	const shareWithDevice = async () => {
+		try {
+			const file = await getShareImage();
+			if (navigator.share && navigator.canShare?.({ files: [file] })) {
+				await navigator.share({ title: `わーすた現場ログ ${year}`, text: shareText, files: [file] });
+				setShareFeedback("共有しました");
+				return;
+			}
+			const objectUrl = URL.createObjectURL(file);
+			const link = document.createElement("a");
+			link.href = objectUrl;
+			link.download = file.name;
+			link.click();
+			window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+			setShareFeedback("この環境では画像共有に対応していないため、PNGを保存しました");
+		} catch (cause) {
+			if (cause instanceof Error && cause.name !== "AbortError") setShareFeedback(cause.message || "画像を共有できませんでした");
+		}
 	};
 	const xShareUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText.replace(`\n${shareUrl}`, ""))}&url=${encodeURIComponent(shareUrl)}`;
 
@@ -187,12 +303,13 @@ export default function GenbaPage() {
 							<div className={styles.shareMeta}><span>{favoriteNames.length ? `推しメン：${favoriteNames.join("・")}` : "推しメン未設定"}</span><span>{year} · #わーすた現場ログ</span></div>
 						</div>
 						<div className={styles.shareActions}>
-							<button type="button" onClick={shareWithDevice}>共有する</button>
+							<button type="button" onClick={shareWithDevice}>画像を共有</button>
+							<button type="button" className={styles.copyButton} onClick={downloadShareImage}>画像を保存</button>
 							<a href={xShareUrl} target="_blank" rel="noopener noreferrer">Xに投稿</a>
 							<button type="button" className={styles.copyButton} onClick={copyShareText}>共有文をコピー</button>
 							{shareFeedback && <span role="status">{shareFeedback}</span>}
 						</div>
-						<p className={styles.shareNote}>名前や参加記録は共有されません。投稿する内容は、共有先を開いてから確認できます。</p>
+						<p className={styles.shareNote}>端末の共有機能では、画像と共有文を一緒に送れます。X投稿画面には画像が自動添付されないため、保存したPNGを添付してください。名前や個別の参加記録は共有しません。</p>
 					</section>
 					<section className={styles.card} aria-labelledby="member-title">
 						<div className={styles.sectionHeading}><div><p className={styles.kicker}>MY WASUTA PASS</p><h2 id="member-title">わーすたパス</h2></div><p>推しメンと名前を登録して、自分だけのログに。</p></div>
