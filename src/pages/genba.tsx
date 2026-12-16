@@ -148,6 +148,7 @@ export default function GenbaPage() {
 	const [error, setError] = useState("");
 	const [shareFeedback, setShareFeedback] = useState("");
 	const [shareImage, setShareImage] = useState<File | null>(null);
+	const [shareImageUrl, setShareImageUrl] = useState("");
 	const [ready, setReady] = useState(false);
 
 	useEffect(() => {
@@ -244,6 +245,15 @@ export default function GenbaPage() {
 		createShareImage(shareImageData).then((file) => { if (active) setShareImage(file); }).catch((cause) => { if (active) setShareFeedback(cause instanceof Error ? cause.message : "共有画像を作成できませんでした"); });
 		return () => { active = false; };
 	}, [shareImageData]);
+	useEffect(() => {
+		if (!shareImage) {
+			setShareImageUrl("");
+			return;
+		}
+		const objectUrl = URL.createObjectURL(shareImage);
+		setShareImageUrl(objectUrl);
+		return () => URL.revokeObjectURL(objectUrl);
+	}, [shareImage]);
 	const downloadShareImage = async () => {
 		try {
 			const file = shareImage || await createShareImage(shareImageData);
@@ -315,11 +325,9 @@ export default function GenbaPage() {
 				</header>
 				<main className={styles.main}>
 					<section className={`${styles.card} ${styles.shareCard}`} aria-labelledby="share-title">
-						<div className={styles.sectionHeading}><div><p className={styles.kicker}>YOUR YEAR IN WASUTA</p><h2 id="share-title">{year}年のリザルト</h2></div><p>参加した現場の記録をシェアしよう。</p></div>
-						<div className={styles.shareResult}>
-							<div className={styles.shareResultHeader}><span>THE WORLD STANDARD</span><strong>わーすた現場ログ</strong></div>
-							<div className={styles.shareStats}><div><strong>{attendedEvents.length}</strong><span>現場</span></div><div><strong>{attendedDays}</strong><span>参加日</span></div><div><strong>{visitedAreas.length}</strong><span>訪れたエリア</span></div></div>
-							<div className={styles.shareMeta}><span>{favoriteNames.length ? `推しメン：${favoriteNames.join("・")}` : "推しメン未設定"}</span><span>{year} · #わーすた現場ログ</span></div>
+						<div className={styles.sectionHeading}><div><p className={styles.kicker}>YOUR YEAR IN WASUTA</p><h2 id="share-title">{year}年のリザルト</h2></div><p>選択内容に合わせて共有画像が更新されます。</p></div>
+						<div className={styles.sharePreview}>
+							{shareImageUrl ? <img src={shareImageUrl} alt={`${year}年のわーすた現場ログ共有画像`} /> : <div className={styles.sharePreviewLoading} role="status">共有画像を更新しています…</div>}
 						</div>
 						<div className={styles.shareActions}>
 							<button type="button" onClick={shareWithDevice} disabled={!shareImage}>画像を共有</button>
