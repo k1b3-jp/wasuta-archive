@@ -13,16 +13,47 @@ type GenbaEvent = {
 	location?: string | null;
 };
 type Member = { member_id: number; name: string; color?: string | null };
+type Venue = { id: string; keywords: string[] };
 const STORAGE_KEY = "wasuta-genba-log-v1";
 const PREFECTURES = "北海道 青森県 岩手県 宮城県 秋田県 山形県 福島県 茨城県 栃木県 群馬県 埼玉県 千葉県 東京都 神奈川県 新潟県 富山県 石川県 福井県 山梨県 長野県 岐阜県 静岡県 愛知県 三重県 滋賀県 京都府 大阪府 兵庫県 奈良県 和歌山県 鳥取県 島根県 岡山県 広島県 山口県 徳島県 香川県 愛媛県 高知県 福岡県 佐賀県 長崎県 熊本県 大分県 宮崎県 鹿児島県 沖縄県".split(" ");
 
-function getPrefecture(location = "") {
-	return PREFECTURES.find((prefecture) => location.includes(prefecture)) || (/(海外|台湾|台北|バンコク)/.test(location) ? "海外" : "その他");
+const VENUE_AREAS: Record<string, string> = {
+	paris: "海外", madrid: "海外", bangkok: "海外", taipei: "海外", shanghai: "海外", hongkong: "海外", singapore: "海外", manila: "海外", hochiminh: "海外", kuala: "海外", montreal: "海外", losangeles: "海外", hawaii: "海外", brazil: "海外", mongolia: "海外", korea: "海外",
+	odaiba: "東京都", toyosu: "東京都", shinjuku: "東京都", shibuya: "東京都", harajuku: "東京都", shinagawa: "東京都", akasaka: "東京都", roppongi: "東京都", shinkiba: "東京都", ebisu: "東京都", akihabara: "東京都", yoyogi: "東京都", nakano: "東京都", daikanyama: "東京都", shirokane: "東京都", shimokitazawa: "東京都", ikebukuro: "東京都", tokyo_other: "東京都",
+	makuhari: "千葉県", saitama: "埼玉県", yokohama: "神奈川県", kawasaki: "神奈川県", kanagawa_other: "神奈川県", nagoya: "愛知県", osaka_namba: "大阪府", osaka_umeda: "大阪府", osaka_other: "大阪府", kobe: "兵庫県", kyoto: "京都府", shiga: "滋賀県", fukuoka: "福岡県", saga: "佐賀県", kumamoto: "熊本県", kagoshima: "鹿児島県", okinawa: "沖縄県", sapporo: "北海道", sendai: "宮城県", aomori: "青森県", hiroshima: "広島県", yamanashi: "山梨県", shizuoka: "静岡県", ishikawa: "石川県", gunma: "群馬県", ibaraki: "茨城県",
+};
+
+function getPrefecture(location = "", eventName = "", venues: Venue[] = []) {
+	const normalized = location.normalize("NFKC");
+	const prefecture = PREFECTURES.find((item) => normalized.includes(item));
+	if (prefecture) return prefecture;
+	const eventText = `${location} ${eventName}`.normalize("NFKC");
+	const eventPrefecture = PREFECTURES.find((item) => eventText.includes(item));
+	if (eventPrefecture) return eventPrefecture;
+	if (/(海外|台湾|台灣|台北|taipei|nuzone|バンコク|韓国|ソウル|香港|hong kong|シンガポール|タイ|thai|中国|マニラ|ベトナム|ハワイ)/i.test(eventText)) return "海外";
+	const aliases: Array<[string, string[]]> = [
+		["東京都", ["汐留", "上野", "西麻布", "九段", "吉祥寺", "昭島", "秋葉原", "渋谷", "Shibuya", "Tokyo", "品川", "新宿", "お台場", "有明", "六本木", "池袋", "原宿"]],
+		["千葉県", ["稲毛", "幕張", "舞浜"]],
+		["埼玉県", ["ベルーナ", "大宮", "さいたま", "川越"]],
+		["大阪府", ["泉南", "なんば", "大阪", "梅田"]],
+		["愛知県", ["名古屋", "愛知", "JAMMIN", "栄", "大須"]],
+		["広島県", ["広島", "LIVE VANQUISH"]],
+	];
+	for (const [area, keywords] of aliases) {
+		if (keywords.some((keyword) => eventText.toLocaleLowerCase().includes(keyword.toLocaleLowerCase()))) return area;
+	}
+	// 会場マスタのキーワードを使い、住所が省略されたイベントも会場の所在地へ分類する。
+	const matchedVenue = venues
+		.flatMap((venue) => venue.keywords.map((keyword) => ({ venue, keyword: keyword.normalize("NFKC") })))
+		.filter(({ keyword }) => keyword.length >= 2 && normalized.toLocaleLowerCase().includes(keyword.toLocaleLowerCase()))
+		.sort((a, b) => b.keyword.length - a.keyword.length)[0]?.venue;
+	return (matchedVenue && VENUE_AREAS[matchedVenue.id]) || "その他";
 }
 
 export default function GenbaPage() {
 	const [events, setEvents] = useState<GenbaEvent[]>([]);
 	const [members, setMembers] = useState<Member[]>([]);
+	const [venues, setVenues] = useState<Venue[]>([]);
 	const [attended, setAttended] = useState<string[]>([]);
 	const [favorites, setFavorites] = useState<number[]>([]);
 	const [name, setName] = useState("");
@@ -51,7 +82,7 @@ export default function GenbaPage() {
 			setLoading(true);
 			setError("");
 			try {
-				const [allEvents, memberResult] = await Promise.all([
+				const [allEvents, memberResult, venueResult] = await Promise.all([
 					(async () => {
 						const rows: GenbaEvent[] = [];
 						for (let start = 0; ; start += 500) {
@@ -62,11 +93,14 @@ export default function GenbaPage() {
 						return rows;
 					})(),
 					supabase.from("members").select("member_id,name,color").order("member_id"),
+					supabase.from("venues").select("id,keywords"),
 				]);
 				if (!active) return;
 				setEvents(allEvents);
 				setMembers((memberResult.data || []) as Member[]);
+				setVenues((venueResult.data || []) as Venue[]);
 				if (memberResult.error) console.warn("メンバー情報を取得できませんでした", memberResult.error.message);
+				if (venueResult.error) console.warn("会場情報を取得できませんでした", venueResult.error.message);
 			} catch (cause) {
 				if (active) setError(cause instanceof Error ? cause.message : "イベントを読み込めませんでした");
 			} finally { if (active) setLoading(false); }
@@ -82,11 +116,11 @@ export default function GenbaPage() {
 	const yearEvents = useMemo(() => events.filter((event) => String(new Date(event.date).getFullYear()) === year), [events, year]);
 	const filteredEvents = useMemo(() => yearEvents.filter((event) => {
 		const date = new Date(event.date);
-		const place = getPrefecture(event.location || "");
+		const place = getPrefecture(event.location || "", event.event_name, venues);
 		return (month === "all" || String(date.getMonth() + 1) === month) && (prefecture === "all" || place === prefecture) && (!checkedOnly || attended.includes(String(event.event_id))) && (!keyword || `${event.event_name} ${event.location || ""}`.toLowerCase().includes(keyword.toLowerCase()));
-	}), [yearEvents, month, prefecture, checkedOnly, attended, keyword]);
+	}), [yearEvents, month, prefecture, checkedOnly, attended, keyword, venues]);
 	const attendedEvents = yearEvents.filter((event) => attended.includes(String(event.event_id)));
-	const prefectureCounts = attendedEvents.reduce<Record<string, number>>((counts, event) => { const place = getPrefecture(event.location || ""); counts[place] = (counts[place] || 0) + 1; return counts; }, {});
+	const prefectureCounts = attendedEvents.reduce<Record<string, number>>((counts, event) => { const place = getPrefecture(event.location || "", event.event_name, venues); counts[place] = (counts[place] || 0) + 1; return counts; }, {});
 	const toggle = (id: string) => setAttended((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id]);
 
 	return <>
