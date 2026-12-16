@@ -45,15 +45,9 @@
 .areaList b { color: #c65482; }
 .emptyArea, .message { margin: 0; padding: 20px; border-radius: 12px; background: #faf8fa; color: #89818a; text-align: center; font-size: 12px; }
 .shareCard { background: linear-gradient(135deg, #fff, #fff7fa 75%, #f5f2fb); }
-.shareResult { max-width: 560px; padding: 21px; border: 1px solid #f0dce5; border-radius: 17px; background: radial-gradient(ellipse at 90% 0%, #ffe2ed 0, transparent 46%), #fff; box-shadow: 0 10px 30px #74445a0c; }
-.shareResultHeader { display: grid; gap: 5px; }
-.shareResultHeader span { color: #a6537b; font-size: 9px; font-weight: 900; letter-spacing: .15em; }
-.shareResultHeader strong { color: #40323c; font-size: 17px; font-weight: 900; }
-.shareStats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 18px 0 15px; }
-.shareStats div { display: flex; min-height: 74px; flex-direction: column; justify-content: center; gap: 2px; padding: 10px 12px; border-radius: 12px; background: #fff3f8; }
-.shareStats strong { color: #c65482; font-size: 25px; font-weight: 900; line-height: 1; }
-.shareStats span, .shareMeta { color: #746773; font-size: 10px; font-weight: 700; }
-.shareMeta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 14px; }
+.sharePreview { width: min(100%, 440px); overflow: hidden; border: 1px solid #f0dce5; border-radius: 16px; background: #fff; box-shadow: 0 10px 30px #74445a0c; }
+.sharePreview img { display: block; width: 100%; height: auto; }
+.sharePreviewLoading { display: grid; min-height: 240px; place-items: center; color: #a6537b; font-size: 12px; font-weight: 700; }
 .shareActions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 15px; }
 .shareActions button, .shareActions a { display: inline-flex; min-height: 38px; align-items: center; justify-content: center; padding: 0 13px; border: 1px solid #eadde4; border-radius: 999px; background: white; color: #594c56; font: inherit; font-size: 11px; font-weight: 800; text-decoration: none; cursor: pointer; }
 .shareActions button:first-child { border-color: #d65d8d; background: #d65d8d; color: white; }
@@ -96,10 +90,6 @@
 	.card { padding: 18px 15px; border-radius: 16px; }
 	.sectionHeading { display: block; }
 	.sectionHeading > p { margin-top: 7px; }
-	.shareResult { padding: 16px; }
-	.shareStats { gap: 6px; }
-	.shareStats div { min-height: 68px; padding: 9px; }
-	.shareStats strong { font-size: 22px; }
 	.filters { grid-template-columns: 1fr 1fr; }
 	.filters input[type="search"] { grid-column: 1 / -1; }
 	.checkedFilter { min-height: 40px; }
