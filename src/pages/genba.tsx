@@ -26,11 +26,18 @@ async function createShareImage(data: ShareImageData) {
 	canvas.height = 1400;
 	const ctx = canvas.getContext("2d");
 	if (!ctx) throw new Error("共有画像を作成できませんでした");
-	const pink = "#e51d43";
-	const pale = "#fff5f3";
-	ctx.fillStyle = pale;
+	const pink = "#d55d8d";
+	const berry = "#a6537b";
+	const background = ctx.createLinearGradient(0, 0, 880, 1400);
+	background.addColorStop(0, "#fff6fa");
+	background.addColorStop(0.58, "#fff1f7");
+	background.addColorStop(1, "#f4f1fb");
+	ctx.fillStyle = background;
 	ctx.fillRect(0, 0, canvas.width, canvas.height);
-	ctx.fillStyle = pink;
+	const header = ctx.createLinearGradient(0, 0, 880, 245);
+	header.addColorStop(0, "#d55d8d");
+	header.addColorStop(1, "#a6537b");
+	ctx.fillStyle = header;
 	ctx.fillRect(0, 0, 880, 245);
 	ctx.fillStyle = "#fff";
 	ctx.font = '700 23px "Noto Sans JP", system-ui, sans-serif';
@@ -39,7 +46,7 @@ async function createShareImage(data: ShareImageData) {
 	ctx.fillText(`現場ログ ${data.year}`, 50, 130);
 	ctx.font = '500 25px "Noto Sans JP", system-ui, sans-serif';
 	ctx.fillText(data.name.trim() || "名無しのわーしっぷ", 50, 188);
-	const stripeColors = ["#f23c63", "#f4a329", "#f2d321", "#30b46a", "#348fd6", "#6848c7"];
+	const stripeColors = ["#ed6a9b", "#e987a9", "#d77ca4", "#c574a0", "#b171a0", "#92709b"];
 	stripeColors.forEach((color, index) => { ctx.fillStyle = color; ctx.fillRect(index * (880 / stripeColors.length), 245, 880 / stripeColors.length + 1, 12); });
 	const roundRect = (x: number, y: number, w: number, h: number, r: number, color: string) => { ctx.fillStyle = color; ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.fill(); };
 	const font = '"Noto Sans JP", system-ui, sans-serif';
@@ -47,8 +54,8 @@ async function createShareImage(data: ShareImageData) {
 	metricCards.forEach((metric, index) => {
 		const x = 48 + index * 400;
 		roundRect(x, 285, 384, 124, 24, "#fff");
-		ctx.fillStyle = "#bb1537"; ctx.font = `900 68px ${font}`; ctx.fillText(String(metric.value), x + 32, 374);
-		ctx.fillStyle = "#bb1537"; ctx.font = `900 28px ${font}`; ctx.fillText(metric.label, x + 105, 370);
+		ctx.fillStyle = berry; ctx.font = `900 68px ${font}`; ctx.fillText(String(metric.value), x + 32, 374);
+		ctx.fillStyle = berry; ctx.font = `900 28px ${font}`; ctx.fillText(metric.label, x + 105, 370);
 	});
 	ctx.fillStyle = "#231b1d"; ctx.font = `900 27px ${font}`; ctx.fillText("行った都道府県", 50, 454);
 	const tiles: Array<[string, number, number]> = [
@@ -64,8 +71,8 @@ async function createShareImage(data: ShareImageData) {
 		const fullName = label === "東京" ? "東京都" : label === "神奈川" ? "神奈川県" : label === "北海道" ? label : `${label}県`;
 		const visited = Boolean(data.areas[fullName]);
 		const x = mapX + col * (tileSize + tileGap), y = mapY + row * (tileSize + tileGap);
-		roundRect(x, y, tileSize, tileSize, 9, visited ? pink : "#f1dfe1");
-		ctx.fillStyle = visited ? "#fff" : "#9b878a";
+		roundRect(x, y, tileSize, tileSize, 9, visited ? pink : "#f2e4ed");
+		ctx.fillStyle = visited ? "#fff" : "#91818e";
 		ctx.font = `700 ${label.length > 3 ? 10 : 12}px ${font}`;
 		ctx.textAlign = "center";
 		ctx.fillText(label, x + tileSize / 2, y + (label.length > 3 ? 24 : 25));
@@ -76,7 +83,7 @@ async function createShareImage(data: ShareImageData) {
 	const chartX = 49, chartY = 1190, chartW = 782, chartH = 145, gap = 8, barW = (chartW - gap * 11) / 12;
 	data.months.forEach((count, index) => {
 		const x = chartX + index * (barW + gap);
-		roundRect(x, chartY, barW, chartH, 12, "#f1dfe1");
+		roundRect(x, chartY, barW, chartH, 12, "#f2e4ed");
 		if (count > 0) {
 			const height = Math.max(18, chartH * count / maxMonth);
 			roundRect(x, chartY + chartH - height, barW, height, 12, pink);
@@ -335,7 +342,7 @@ export default function GenbaPage() {
 						<div className={styles.filters}><input aria-label="イベント検索" type="search" placeholder="イベント名・会場で検索" value={keyword} onChange={(event) => setKeyword(event.target.value)} /><select aria-label="年" value={year} onChange={(event) => setYear(event.target.value)}>{years.map((value) => <option key={value}>{value}</option>)}</select><select aria-label="月" value={month} onChange={(event) => setMonth(event.target.value)}><option value="all">全月</option>{Array.from({length:12},(_,index) => <option key={index+1} value={String(index+1)}>{index+1}月</option>)}</select><select aria-label="エリア" value={prefecture} onChange={(event) => setPrefecture(event.target.value)}><option value="all">全エリア</option>{[...PREFECTURES,"海外","その他"].map((place) => <option key={place}>{place}</option>)}</select><label className={styles.checkedFilter}><input type="checkbox" checked={checkedOnly} onChange={(event) => setCheckedOnly(event.target.checked)} />参加済みだけ</label></div>
 						<div className={styles.listHeading}><h3>{year}年のイベント</h3><span>{filteredEvents.length}件</span></div>
 						{loading && <div className={styles.message}>イベントを読み込んでいます…</div>}{error && <div className={styles.message}>イベントを読み込めませんでした。時間をおいて再読み込みしてください。</div>}{!loading && !error && filteredEvents.length === 0 && <div className={styles.message}>条件に合うイベントはありません。</div>}
-						<div className={styles.eventList}>{filteredEvents.map((event) => { const id = String(event.event_id); const date = new Date(event.date); return <label key={id} className={`${styles.event} ${attended.includes(id) ? styles.eventChecked : ""}`}><input type="checkbox" checked={attended.includes(id)} onChange={() => toggle(id)} /><span className={styles.eventDate}>{formatDate(event.date)}</span><span className={styles.eventText}><strong>{event.event_name}</strong><small>{event.location || "会場情報なし"}</small></span><span className={styles.eventMonth}>{date.getMonth()+1}月</span></label>; })}</div>
+		<div className={styles.eventList}>{filteredEvents.map((event) => { const id = String(event.event_id); const date = new Date(event.date); return <label key={id} className={`${styles.event} ${attended.includes(id) ? styles.eventChecked : ""}`}><input type="checkbox" checked={attended.includes(id)} onChange={() => toggle(id)} /><span className={styles.eventDate}>{formatDate(event.date)}</span><span className={styles.eventText}><strong className={styles.eventName} tabIndex={0}>{event.event_name}</strong><small>{event.location || "会場情報なし"}</small></span><span className={styles.eventMonth}>{date.getMonth()+1}月</span></label>; })}</div>
 						<p className={styles.note}>本サービスに登録されたイベント記録を表示しています。参加チェック・名前・推しメンの情報は、このブラウザ内に保存されます。</p>
 					</section>
 				</main>
