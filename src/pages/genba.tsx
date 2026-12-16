@@ -250,9 +250,19 @@ export default function GenbaPage() {
 			setShareImageUrl("");
 			return;
 		}
-		const objectUrl = URL.createObjectURL(shareImage);
-		setShareImageUrl(objectUrl);
-		return () => URL.revokeObjectURL(objectUrl);
+		let active = true;
+		const reader = new FileReader();
+		reader.onload = () => {
+			if (active && typeof reader.result === "string") setShareImageUrl(reader.result);
+		};
+		reader.onerror = () => {
+			if (active) setShareFeedback("共有画像を表示できませんでした");
+		};
+		reader.readAsDataURL(shareImage);
+		return () => {
+			active = false;
+			reader.abort();
+		};
 	}, [shareImage]);
 	const downloadShareImage = async () => {
 		try {
