@@ -64,6 +64,7 @@ export default function GenbaPage() {
 	const [checkedOnly, setCheckedOnly] = useState(false);
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState("");
+	const [shareFeedback, setShareFeedback] = useState("");
 	const [ready, setReady] = useState(false);
 
 	useEffect(() => {
@@ -120,8 +121,50 @@ export default function GenbaPage() {
 		return (month === "all" || String(date.getMonth() + 1) === month) && (prefecture === "all" || place === prefecture) && (!checkedOnly || attended.includes(String(event.event_id))) && (!keyword || `${event.event_name} ${event.location || ""}`.toLowerCase().includes(keyword.toLowerCase()));
 	}), [yearEvents, month, prefecture, checkedOnly, attended, keyword, venues]);
 	const attendedEvents = yearEvents.filter((event) => attended.includes(String(event.event_id)));
+	const attendedDays = new Set(attendedEvents.map((event) => new Date(event.date).toDateString())).size;
 	const prefectureCounts = attendedEvents.reduce<Record<string, number>>((counts, event) => { const place = getPrefecture(event.location || "", event.event_name, venues); counts[place] = (counts[place] || 0) + 1; return counts; }, {});
+	const visitedAreas = Object.keys(prefectureCounts).filter((place) => place !== "その他");
+	const favoriteNames = members.filter((member) => favorites.includes(member.member_id)).map((member) => member.name);
+	const shareUrl = "https://www.wasuta-archive.com/genba";
+	const shareText = [
+		`わーすた現場ログ ${year} 🐱🌎`,
+		`${attendedEvents.length}現場 / ${attendedDays}日参加`,
+		visitedAreas.length ? `訪れたエリア：${visitedAreas.join("・")}` : "",
+		favoriteNames.length ? `推しメン：${favoriteNames.join("・")}` : "",
+		"#わーすた現場ログ #わーすた",
+		shareUrl,
+	].filter(Boolean).join("\n");
 	const toggle = (id: string) => setAttended((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id]);
+	const copyShareText = async () => {
+		try {
+			await navigator.clipboard.writeText(shareText);
+		} catch {
+			const textarea = document.createElement("textarea");
+			textarea.value = shareText;
+			textarea.style.position = "fixed";
+			document.body.appendChild(textarea);
+			textarea.select();
+			const copied = document.execCommand("copy");
+			textarea.remove();
+			if (!copied) {
+				setShareFeedback("コピーできませんでした。ブラウザの共有ボタンをお試しください。");
+				return;
+			}
+		}
+		setShareFeedback("共有文をコピーしました");
+	};
+	const shareWithDevice = async () => {
+		if (navigator.share) {
+			try {
+				await navigator.share({ title: `わーすた現場ログ ${year}`, text: shareText });
+			} catch (cause) {
+				if (cause instanceof Error && cause.name !== "AbortError") setShareFeedback("共有を完了できませんでした");
+			}
+			return;
+		}
+		await copyShareText();
+	};
+	const xShareUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText.replace(`\n${shareUrl}`, ""))}&url=${encodeURIComponent(shareUrl)}`;
 
 	return <>
 		<NextSeo title={`現場ログ ${year}`} description="わーすたのイベント記録から、参加した現場をチェックして一年の思い出を振り返ろう。" />
@@ -136,6 +179,21 @@ export default function GenbaPage() {
 					</div>
 				</header>
 				<main className={styles.main}>
+					<section className={`${styles.card} ${styles.shareCard}`} aria-labelledby="share-title">
+						<div className={styles.sectionHeading}><div><p className={styles.kicker}>YOUR YEAR IN WASUTA</p><h2 id="share-title">{year}年のリザルト</h2></div><p>参加した現場の記録をシェアしよう。</p></div>
+						<div className={styles.shareResult}>
+							<div className={styles.shareResultHeader}><span>THE WORLD STANDARD</span><strong>わーすた現場ログ</strong></div>
+							<div className={styles.shareStats}><div><strong>{attendedEvents.length}</strong><span>現場</span></div><div><strong>{attendedDays}</strong><span>参加日</span></div><div><strong>{visitedAreas.length}</strong><span>訪れたエリア</span></div></div>
+							<div className={styles.shareMeta}><span>{favoriteNames.length ? `推しメン：${favoriteNames.join("・")}` : "推しメン未設定"}</span><span>{year} · #わーすた現場ログ</span></div>
+						</div>
+						<div className={styles.shareActions}>
+							<button type="button" onClick={shareWithDevice}>共有する</button>
+							<a href={xShareUrl} target="_blank" rel="noopener noreferrer">Xに投稿</a>
+							<button type="button" className={styles.copyButton} onClick={copyShareText}>共有文をコピー</button>
+							{shareFeedback && <span role="status">{shareFeedback}</span>}
+						</div>
+						<p className={styles.shareNote}>名前や参加記録は共有されません。投稿する内容は、共有先を開いてから確認できます。</p>
+					</section>
 					<section className={styles.card} aria-labelledby="member-title">
 						<div className={styles.sectionHeading}><div><p className={styles.kicker}>MY WASUTA PASS</p><h2 id="member-title">わーすたパス</h2></div><p>推しメンと名前を登録して、自分だけのログに。</p></div>
 						<label className={styles.nameField}>なまえ・ハンドル<input value={name} onChange={(event) => setName(event.target.value)} placeholder="例：わーすた大好き" maxLength={40} /></label>
