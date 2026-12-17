@@ -14,16 +14,17 @@ type GenbaEvent = {
 };
 type Member = { member_id: number; name: string; color?: string | null };
 type Venue = { id: string; keywords: string[] };
+type EventCategoryRow = { event_id: number; event_tag_names: { name: string } };
 const STORAGE_KEY = "wasuta-genba-log-v1";
 const PREFECTURES = "北海道 青森県 岩手県 宮城県 秋田県 山形県 福島県 茨城県 栃木県 群馬県 埼玉県 千葉県 東京都 神奈川県 新潟県 富山県 石川県 福井県 山梨県 長野県 岐阜県 静岡県 愛知県 三重県 滋賀県 京都府 大阪府 兵庫県 奈良県 和歌山県 鳥取県 島根県 岡山県 広島県 山口県 徳島県 香川県 愛媛県 高知県 福岡県 佐賀県 長崎県 熊本県 大分県 宮崎県 鹿児島県 沖縄県".split(" ");
 
-type ShareImageData = { year: string; name: string; events: number; days: number; areas: Record<string, number>; months: number[] };
+type ShareImageData = { year: string; name: string; events: number; days: number; areas: Record<string, number>; months: number[]; categories: Array<{ name: string; count: number }> };
 
 async function createShareImage(data: ShareImageData) {
 	await document.fonts?.ready;
 	const canvas = document.createElement("canvas");
 	canvas.width = 880;
-	canvas.height = 1400;
+	canvas.height = 1510 + Math.ceil(data.categories.length / 2) * 48;
 	const ctx = canvas.getContext("2d");
 	if (!ctx) throw new Error("共有画像を作成できませんでした");
 	const pink = "#d55d8d";
@@ -92,7 +93,23 @@ async function createShareImage(data: ShareImageData) {
 		ctx.fillStyle = "#79696c"; ctx.font = `700 15px ${font}`; ctx.textAlign = "center"; ctx.fillText(`${index + 1}月`, x + barW / 2, 1360);
 	});
 	ctx.textAlign = "left";
-	ctx.fillStyle = pink; ctx.font = `700 14px ${font}`; ctx.fillText("#わーすた現場ログ", 50, 1384);
+	ctx.fillStyle = "#231b1d"; ctx.font = `900 25px ${font}`; ctx.fillText("カテゴリ別", 50, 1430);
+	const maxCategory = Math.max(1, ...data.categories.map((category) => category.count));
+	if (data.categories.length === 0) {
+		ctx.fillStyle = "#79696c"; ctx.font = `500 17px ${font}`; ctx.fillText("カテゴリ登録のある現場はありません", 50, 1474);
+	}
+	data.categories.forEach((category, index) => {
+		const column = index % 2;
+		const row = Math.floor(index / 2);
+		const x = 50 + column * 400;
+		const y = 1450 + row * 48;
+		const width = 370;
+		roundRect(x, y, width, 38, 10, "#f2e4ed");
+		roundRect(x, y, Math.max(42, width * category.count / maxCategory), 38, 10, "#f9d6e4");
+		ctx.fillStyle = berry; ctx.font = `700 16px ${font}`; ctx.fillText(category.name, x + 13, y + 25, width - 90);
+		ctx.textAlign = "right"; ctx.font = `900 17px ${font}`; ctx.fillText(`${category.count}件`, x + width - 13, y + 25); ctx.textAlign = "left";
+	});
+	ctx.fillStyle = pink; ctx.font = `700 14px ${font}`; ctx.fillText("#わーすた現場ログ", 50, canvas.height - 20);
 
 	const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
 	if (!blob) throw new Error("共有画像を作成できませんでした");
@@ -136,6 +153,7 @@ export default function GenbaPage() {
 	const [events, setEvents] = useState<GenbaEvent[]>([]);
 	const [members, setMembers] = useState<Member[]>([]);
 	const [venues, setVenues] = useState<Venue[]>([]);
+	const [eventCategories, setEventCategories] = useState<EventCategoryRow[]>([]);
 	const [attended, setAttended] = useState<string[]>([]);
 	const [favorites, setFavorites] = useState<number[]>([]);
 	const [name, setName] = useState("");
@@ -167,7 +185,7 @@ export default function GenbaPage() {
 			setLoading(true);
 			setError("");
 			try {
-				const [allEvents, memberResult, venueResult] = await Promise.all([
+				const [allEvents, memberResult, venueResult, categoryResult] = await Promise.all([
 					(async () => {
 						const rows: GenbaEvent[] = [];
 						for (let start = 0; ; start += 500) {
@@ -179,13 +197,16 @@ export default function GenbaPage() {
 					})(),
 					supabase.from("members").select("member_id,name,color").order("member_id"),
 					supabase.from("venues").select("id,keywords"),
+					supabase.from("event_tags").select("event_id,event_tag_names!inner(name)"),
 				]);
 				if (!active) return;
 				setEvents(allEvents);
 				setMembers((memberResult.data || []) as Member[]);
 				setVenues((venueResult.data || []) as Venue[]);
+				setEventCategories((categoryResult.data || []) as unknown as EventCategoryRow[]);
 				if (memberResult.error) console.warn("メンバー情報を取得できませんでした", memberResult.error.message);
 				if (venueResult.error) console.warn("会場情報を取得できませんでした", venueResult.error.message);
+				if (categoryResult.error) console.warn("イベントカテゴリを取得できませんでした", categoryResult.error.message);
 			} catch (cause) {
 				if (active) setError(cause instanceof Error ? cause.message : "イベントを読み込めませんでした");
 			} finally { if (active) setLoading(false); }
@@ -210,6 +231,17 @@ export default function GenbaPage() {
 	const visitedAreas = useMemo(() => Object.keys(prefectureCounts).filter((place) => place !== "その他"), [prefectureCounts]);
 	const favoriteNames = useMemo(() => members.filter((member) => favorites.includes(member.member_id)).map((member) => member.name), [members, favorites]);
 	const monthCounts = useMemo(() => Array.from({ length: 12 }, (_, index) => attendedEvents.filter((event) => new Date(event.date).getMonth() === index).length), [attendedEvents]);
+	const categoryCounts = useMemo(() => {
+		const attendedIds = new Set(attendedEvents.map((event) => Number(event.event_id)));
+		const counts = new Map<string, Set<number>>();
+		for (const row of eventCategories) {
+			if (!attendedIds.has(row.event_id) || !row.event_tag_names?.name) continue;
+			const eventIds = counts.get(row.event_tag_names.name) || new Set<number>();
+			eventIds.add(row.event_id);
+			counts.set(row.event_tag_names.name, eventIds);
+		}
+		return [...counts].map(([category, ids]) => ({ name: category, count: ids.size })).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, "ja"));
+	}, [attendedEvents, eventCategories]);
 	const shareUrl = "https://www.wasuta-archive.com/genba";
 	const shareText = [
 		`わーすた現場ログ ${year} 🐱🌎`,
@@ -238,7 +270,7 @@ export default function GenbaPage() {
 		}
 		setShareFeedback("共有文をコピーしました");
 	};
-	const shareImageData = useMemo(() => ({ year, name, events: attendedEvents.length, days: attendedDays, areas: prefectureCounts, months: monthCounts }), [year, name, attendedEvents.length, attendedDays, prefectureCounts, monthCounts]);
+	const shareImageData = useMemo(() => ({ year, name, events: attendedEvents.length, days: attendedDays, areas: prefectureCounts, months: monthCounts, categories: categoryCounts }), [year, name, attendedEvents.length, attendedDays, prefectureCounts, monthCounts, categoryCounts]);
 	useEffect(() => {
 		let active = true;
 		setShareImage(null);
