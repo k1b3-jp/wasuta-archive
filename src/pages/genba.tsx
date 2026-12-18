@@ -185,7 +185,7 @@ export default function GenbaPage() {
 			setLoading(true);
 			setError("");
 			try {
-				const [allEvents, memberResult, venueResult, categoryResult] = await Promise.all([
+				const [allEvents, memberResult, venueResult, categoryRows] = await Promise.all([
 					(async () => {
 						const rows: GenbaEvent[] = [];
 						for (let start = 0; ; start += 500) {
@@ -197,16 +197,32 @@ export default function GenbaPage() {
 					})(),
 					supabase.from("members").select("member_id,name,color").order("member_id"),
 					supabase.from("venues").select("id,keywords"),
-					supabase.from("event_tags").select("event_id,event_tag_names!inner(name)"),
+					(async () => {
+						const rows: EventCategoryRow[] = [];
+						for (let start = 0; ; start += 500) {
+							const { data, error } = await supabase
+								.from("event_tags")
+								.select("event_id,event_tag_names!inner(name)")
+								.order("event_id")
+								.order("tag_id")
+								.range(start, start + 499);
+							if (error) {
+								console.warn("イベントカテゴリを取得できませんでした", error.message);
+								break;
+							}
+							rows.push(...((data || []) as unknown as EventCategoryRow[]));
+							if (!data || data.length < 500) break;
+						}
+						return rows;
+					})(),
 				]);
 				if (!active) return;
 				setEvents(allEvents);
 				setMembers((memberResult.data || []) as Member[]);
 				setVenues((venueResult.data || []) as Venue[]);
-				setEventCategories((categoryResult.data || []) as unknown as EventCategoryRow[]);
+				setEventCategories(categoryRows);
 				if (memberResult.error) console.warn("メンバー情報を取得できませんでした", memberResult.error.message);
 				if (venueResult.error) console.warn("会場情報を取得できませんでした", venueResult.error.message);
-				if (categoryResult.error) console.warn("イベントカテゴリを取得できませんでした", categoryResult.error.message);
 			} catch (cause) {
 				if (active) setError(cause instanceof Error ? cause.message : "イベントを読み込めませんでした");
 			} finally { if (active) setLoading(false); }
