@@ -1,0 +1,319 @@
+html:has(#walk),
+body:has(#walk) {
+	overflow: hidden;
+	background: #f4e5c8;
+}
+body:has(#walk) > :not(#walk, dialog, script) {
+	display: none;
+}
+#walk {
+	position: fixed;
+	inset: 0;
+	isolation: isolate;
+	font:
+		15px / 1.5 "Hiragino Sans",
+		"Yu Gothic",
+		sans-serif;
+	color: #352d21;
+	background: #e8d9bb;
+	--sheet: #fff9eaf7;
+	--green: #254f45;
+}
+#walk * {
+	box-sizing: border-box;
+}
+#walk .space,
+#walk .space > canvas,
+#walk .overlay {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+}
+#walk .space > canvas {
+	touch-action: none;
+	cursor: grab;
+}
+#walk .space > canvas:active {
+	cursor: grabbing;
+}
+#walk .overlay,
+#walk .overlay * {
+	pointer-events: none;
+}
+#walk .photo {
+	width: 1100px;
+	height: 710px;
+	display: grid;
+	place-items: center;
+	background: #fff6de;
+}
+#walk .photo img {
+	width: 100%;
+	height: 100%;
+	min-height: 0;
+	object-fit: contain;
+}
+#walk .space:after {
+	content: "";
+	pointer-events: none;
+	position: absolute;
+	inset: 0;
+	background: radial-gradient(ellipse at 50% 45%, transparent 53%, #41190029);
+}
+#walk nav,
+#walk .dock,
+#walk .foot,
+#walk .step,
+#walk .bar {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+#walk nav {
+	position: absolute;
+	inset: max(20px, env(safe-area-inset-top)) 24px auto;
+	justify-content: space-between;
+	pointer-events: none;
+}
+#walk nav > * {
+	pointer-events: auto;
+}
+#walk .bar,
+#walk .foot,
+#walk .dock {
+	background: var(--sheet);
+	box-shadow: 0 3px 16px #47260922;
+	border: 1px solid #ffffffa6;
+	border-radius: 16px;
+	padding: 10px 16px;
+}
+#walk .bar {
+	font:
+		700 18px "Hiragino Mincho ProN",
+		serif;
+	letter-spacing: 0.04em;
+}
+#walk .bar span {
+	font: 600 11px system-ui;
+	color: #755d42;
+	border-left: 1px solid #cab89b;
+	padding-left: 10px;
+}
+#walk .foot {
+	padding: 6px 10px;
+}
+#walk select,
+#walk button,
+#walk a {
+	min-height: 38px;
+	color: var(--green);
+	border: 0;
+	background: none;
+	font: 600 14px / 1.3 system-ui;
+	text-decoration: none;
+	cursor: pointer;
+	border-radius: 10px;
+	padding: 9px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+}
+#walk a:hover,
+#walk button:hover,
+#walk select:hover {
+	background: #ecdfc6;
+}
+#walk .dock {
+	position: absolute;
+	bottom: max(22px, env(safe-area-inset-bottom));
+	left: 50%;
+	transform: translateX(-50%);
+	width: min(760px, 94%);
+	display: grid;
+	grid-template-columns: auto 1fr auto;
+	gap: 12px;
+	padding: 14px 17px;
+}
+#walk .step {
+	justify-content: center;
+	gap: 8px;
+}
+#walk #forward,
+#walk #read {
+	background: var(--green);
+	color: #fff9e7;
+	padding: 12px 19px;
+}
+#walk #forward:hover,
+#walk #read:hover {
+	background: #346b5d;
+}
+#walk #backward {
+	border: 1px solid #d9c8af;
+	width: 45px;
+	height: 43px;
+	font-size: 20px;
+}
+#walk #forward {
+	min-width: 50px;
+}
+#walk button:disabled {
+	opacity: 0.45;
+	cursor: default;
+}
+#walk .load[hidden],
+#walk button[hidden],
+#walk #read[hidden],
+#walk #orient[hidden] {
+	display: none;
+}
+#walk .text {
+	min-width: 0;
+}
+#walk .text strong {
+	display: block;
+	font:
+		700 19px / 1.6 "Hiragino Mincho ProN",
+		serif;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+#walk .text small {
+	display: block;
+	font-size: 12px;
+	color: #715839;
+}
+#walk .text a {
+	font-size: 12px;
+	padding: 3px 8px 3px 0;
+	min-height: 24px;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+#walk .load {
+	position: absolute;
+	inset: 0;
+	background: #f9edda;
+	display: grid;
+	place-content: center;
+	text-align: center;
+	z-index: 4;
+}
+#walk .load a {
+	text-decoration: underline;
+}
+#walk .path {
+	position: absolute;
+	top: -1px;
+	left: 3%;
+	width: 94%;
+	height: 3px;
+	background: #d9c8ac;
+	border-radius: 6px;
+	overflow: hidden;
+}
+#walk .path i {
+	display: block;
+	height: 100%;
+	background: #538269;
+	transition: width 0.4s;
+}
+#walk #orient {
+	font-size: 13px;
+}
+#walk .foot select {
+	max-width: 32vw;
+}
+#source-body p {
+	white-space: pre-line;
+}
+@media (max-width: 750px) {
+	#walk nav {
+		inset: max(10px, env(safe-area-inset-top)) 10px auto;
+		gap: 5px;
+	}
+	#walk .bar {
+		font-size: 14px;
+		padding: 12px 10px;
+		white-space: nowrap;
+	}
+	#walk .bar span {
+		display: none;
+	}
+	#walk .foot {
+		padding: 3px;
+		gap: 2px;
+	}
+	#walk .foot select,
+	#walk .foot a {
+		font-size: 12px;
+		padding: 6px;
+	}
+	#walk .dock {
+		bottom: max(10px, env(safe-area-inset-bottom));
+		grid-template-columns: 1fr auto;
+		padding: 11px 14px;
+		gap: 7px;
+	}
+	#walk .text {
+		grid-row: 1;
+		grid-column: 1 / -1;
+	}
+	#walk .text strong {
+		font-size: 16px;
+	}
+	#walk .text small {
+		font-size: 11px;
+	}
+	#walk #backward {
+		grid-row: 2;
+	}
+	#walk #forward,
+	#walk #read {
+		font-size: 13px;
+		padding: 10px 13px;
+	}
+	#walk .step {
+		gap: 5px;
+	}
+	#walk .step button {
+		white-space: nowrap;
+	}
+}
+@media (max-width: 380px) {
+	#walk .bar {
+		font-size: 12px;
+	}
+	#walk .foot select {
+		max-width: 29vw;
+	}
+	#walk #orient {
+		font-size: 11px;
+		padding: 4px;
+	}
+}
+@media (max-height: 540px) {
+	#walk .bar,
+	#walk .foot {
+		padding: 1px 10px;
+	}
+	#walk nav {
+		top: 6px;
+	}
+	#walk .dock {
+		bottom: 6px;
+		padding: 6px 12px;
+		display: flex;
+	}
+	#walk .text {
+		flex: auto;
+	}
+	#walk .text strong {
+		font-size: 14px;
+	}
+	#walk .text small {
+		display: none;
+	}
+}

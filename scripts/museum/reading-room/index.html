@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>メンバーのX資料室｜わーすた史料館</title>
+<link rel="stylesheet" href="/room.css">
+<script src="/app.js" defer></script>
+<header><div class="wrap top">
+<a class="brand" href="/"><svg viewBox="0 0 40 40" width="37" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" aria-hidden="true"><path d="M4 14 6 4l9 6q6-2 11 0l9-6 1 10v15q-9-2-16 5-6-6-16-5z" fill="#f3cc8a"/><path fill="#fffdf3" d="M2 18q10-2 18 4 8-6 18-4v15q-10-2-18 4-8-6-18-4z"/><path d="M20 23v13M13 14v1m13-1v1"/></svg>わーすた史料館</a>
+<nav aria-label="資料室"><button type="button" id="browse" aria-pressed="true">史料を探す</button><button type="button" id="saved" aria-pressed="false">展示候補 <b id="number">–</b></button></nav>
+<a class="gallery" href="/visit/" target="_blank" rel="noopener noreferrer" hidden>10年展を歩く ↗</a>
+</div></header>
+<main class="wrap">
+<div class="hero">
+<div><small>WASUTA　/　READING ROOM</small>
+<h1>メンバーのX資料室</h1>
+<p id="inventory">ローカルの史料を照合しています</p></div>
+<svg class="scene" viewBox="0 0 450 174" fill="none" stroke="#604d3b" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" aria-hidden="true">
+<path fill="#d2e1c9" stroke="none" d="M25 161Q-3 110 60 92T171 47Q260-22 350 51T437 158Z"/>
+<path d="M16 154q203-4 418 1" stroke="#6a7862"/>
+<g transform="rotate(-10 115 91)"><path d="M67 35h98v115H67z" fill="#fffaf0"/><path d="M79 48h74v77H79z" fill="#b5d4d5"/><circle cx="131" cy="68" r="10" fill="#ffe39b" stroke="none"/><path d="M79 100q15-29 35-3 20-22 39 2v26H79z" fill="#79a184"/><path d="m97 28 41 2-3 16-39-3" fill="#e9ba73" stroke="none"/></g>
+<path fill="#f2bd7d" d="M158 132q-22-21-12-59l7-51q4-11 15-2l30 22q31-8 59 0l32-23q10-6 11 6l6 51q11 38-14 57z"/>
+<path fill="#e89483" stroke="none" d="m157 59 5-28 22 18zm114-11 20-15 4 26z"/>
+<path fill="#fff2d5" stroke="none" d="M153 99q35-53 71-6 40-49 75 5l-14 37H164z"/>
+<path d="m210 41 2 14m12-16 1 18m14-17-1 14" stroke="#b1794c" stroke-width="5"/>
+<g fill="#604d3b"><ellipse cx="191" cy="83" rx="3" ry="5"/><ellipse cx="259" cy="83" rx="3" ry="5"/><path d="m221 91 8 0-4 4z"/></g>
+<path d="M225 95q-4 10-12 3m12-3q5 10 12 3m-79-7-25-6m25 14-27 4m161-12 26-6m-26 15 26 4"/>
+<path d="M169 96h12m88 0h12" stroke-width="8" stroke="#efaa98"/>
+<path d="M136 110q47-13 88 8 46-21 92-8l-5 44q-48-8-87 5-44-13-84-5z" fill="#51836c"/>
+<path d="M224 119v38m-80-52q39-13 80 9 41-22 83-9" stroke-width="3"/>
+<path fill="#fff0d2" d="M152 122q-7-21 10-22 18 0 15 21-12 9-25 1zm119-1q-6-21 11-21 16 1 14 22-12 8-25-1z"/>
+<path fill="#f9dd9a" d="M316 134h96v19h-96q-11-9 0-19z"/><path d="M322 139h89v9h-89" stroke="none" fill="#fff6e1"/>
+<path fill="#c48970" d="M324 116h76q12 9 0 18h-76z"/><path d="M324 121h70v8h-70" fill="#ffefd5" stroke="none"/>
+<path d="M358 113q0-34 18-56m-13 27-16-13m15 20 26-13" stroke="#42664b" stroke-width="3"/>
+<path d="M363 90q27 7 30-16-21-1-30 16zm-3-9q-26 1-23-22 17 4 23 22z" fill="#69936e"/>
+<path d="M349 93h32l-4 22h-24z" fill="#f0b499"/>
+<path fill="#fcf1d2" d="M375 58c-20-12-1-25 5-10 13-16 26 2 9 9 15 11-3 22-9 8-12 15-24-3-5-7z"/>
+<circle cx="381" cy="57" r="5" fill="#e6aa49"/>
+<path d="m41 54 2-10 3 10 10 3-10 2-3 10-2-10-10-2zm286-23 2-9 3 9 9 2-9 3-3 9-2-9-9-3z" fill="#f6d06c" stroke="#be9045"/>
+</svg>
+</div>
+<div id="error" role="alert" hidden></div>
+<div id="research">
+<form id="filters">
+<div class="search"><span aria-hidden="true"></span><input type="search" id="query" maxlength="120" aria-label="投稿本文を検索" placeholder="曲名、会場、ハッシュタグなどで検索"><button type="submit" class="primary">検索</button></div>
+<aside>
+<div class="flex"><h2>絞り込み</h2><button type="button" id="toggle" aria-expanded="false" aria-controls="options">条件を開く ＋</button><button type="button" id="reset" class="plain">すべて解除</button></div>
+<div id="options">
+<label for="event">公演の前後で読む</label>
+<input list="events" id="event" placeholder="公演名・日付で探す" autocomplete="off"><datalist id="events"></datalist>
+<div id="ranges" class="ranges"><button type="button" data-range="before">前7日</button><button type="button" data-range="day">当日</button><button type="button" data-range="after">翌7日</button><button type="button" data-range="all">前後7日</button></div>
+<fieldset><legend>投稿期間 <small>日本時間</small></legend>
+<div class="dates"><input type="date" id="from" aria-label="開始日"><span>〜</span><input type="date" id="to" aria-label="終了日"></div></fieldset>
+<fieldset><legend>メンバー</legend><div id="members"></div></fieldset>
+<div class="selects"><label>投稿の種類<select id="type"><option value="">すべての投稿</option><option value="original">通常投稿</option><option value="reply">返信</option><option value="quote">引用投稿</option><option value="repost">リポスト</option><option value="rt">転載の可能性</option></select></label>
+<label>添付資料<select id="attachment"><option value="">指定なし</option><option value="any">添付あり</option><option value="photo">写真あり</option><option value="video">動画・GIFあり</option><option value="none">添付なし</option></select></label></div>
+<button type="submit" class="primary apply">この条件で探す</button>
+</div>
+</aside>
+</form>
+<section id="results">
+<div class="flex result-head"><h2 id="count" role="status">読み込み中…</h2><select aria-label="並べ替え" id="order"><option value="asc">古い順</option><option value="desc">新しい順</option></select></div>
+<p id="hint"></p>
+<div id="posts"></div>
+<div id="pages" class="flex"><button type="button" id="prev">← 前へ</button><span></span><button type="button" id="next">次へ →</button></div>
+</section>
+</div>
+<section id="collection" hidden><div class="flex"><h2>展示候補</h2><button type="button" id="back">検索に戻る</button></div><p>各室に並ぶ編集要約です。候補を外しても原資料は残ります。</p><div id="walls"></div></section>
+</main>
+<dialog id="editor"><form id="proposal"><div class="flex"><h2>展示候補に加える</h2><button type="button" id="close" aria-label="閉じる">×</button></div><p id="byline"></p>
+<label>展示室<select id="room"></select></label>
+<label>関連公演（任意）<select id="relation"></select></label>
+<label>公演との関係<select id="phase"></select></label>
+<label>該当箇所<input id="locator" maxlength="120" required placeholder="例　冒頭の会場名と終演報告"></label>
+<label>編集要約<textarea id="summary" maxlength="100" required rows="3" placeholder="投稿を自分の言葉で要約（100字以内）"></textarea></label>
+<p id="status" role="status">非公開の確認待ちとして保存します。</p>
+<button type="submit" id="submit" class="primary">候補を保存</button></form></dialog>
+</html>
