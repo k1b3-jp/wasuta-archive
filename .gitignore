@@ -54,3 +54,6 @@ next-env.d.ts
 /data/research/museum/x/
 /data/import/museum/
 /docs/museum/screenshots/
+
+# Local Blender helper imports
+/scripts/museum/**/__pycache__/

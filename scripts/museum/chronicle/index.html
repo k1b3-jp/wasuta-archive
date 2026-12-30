@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ja">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow,noarchive">
+<title>わーすたの10年展 ｜ 記憶の回廊</title>
+<style>/*STYLES*/</style></head>
+<body>
+<header>
+<button id="brand" aria-label="館内案内">
+<svg width="46" height="46" viewBox="0 0 50 50" fill="none" aria-hidden="true" stroke="currentColor"><circle cx="25" cy="25" r="23"/><circle cx="25" cy="25" r="20.5" stroke-width=".5"/><path d="M12 19l5-4v18m-5 0h10M25 20l-1-6 5 3q4-1 6 0l4-3-1 7a7 9 0 1 1-13-1Z" stroke-width="2" stroke-linejoin="round"/><path d="M23 36l2 3 2-3-2-3Z" fill="currentColor"/></svg>
+<span>わーすたの10年展<small>THE WORLD STANDARD　 /　2015 — 2025</small></span></button>
+<nav id="tools"><button data-act="guide">館内案内</button><button data-act="members">メンバー</button><button data-act="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>資料検索</button><button data-act="saved" aria-label="しおり"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4Z"/></svg><span id="count">0</span></button></nav>
+</header>
+<main>
+<div class="exhibition">
+<div class="stage" id="stage">
+<img id="poster" alt="展示壁の全景"><canvas id="world" tabindex="0" aria-label="3D展示。左右キーで見回し、プラスとマイナスで拡大縮小"></canvas>
+<div id="modes"><button data-mode="wing">展示壁</button><button data-mode="hall">大広間</button><button data-mode="plan">俯瞰</button><button data-mode="wardrobe">衣装</button></div>
+<div id="zoom"><button data-act="plus" aria-label="拡大">＋</button><button data-act="minus" aria-label="縮小">−</button><button data-act="reset" aria-label="視点を戻す">⟲</button></div>
+<span id="status" role="status">3D展示を準備しています…</span>
+</div>
+<nav class="bar" id="stations"></nav>
+</div>
+<aside id="reading" aria-label="展示解説" tabindex="-1"></aside>
+</main>
+<footer><button class="step" id="prev" aria-label="前の章">‹</button><nav id="chapters" aria-label="展示の順路"></nav><button class="step" id="next" aria-label="次の章">›</button></footer>
+<dialog aria-labelledby="heading"><div class="dialogHead"><div><small id="eyebrow"></small><h2 id="heading"></h2></div><button id="close" aria-label="閉じる">×</button></div><article></article></dialog>
+<noscript><div id="noscript"><h1>わーすたの10年展</h1><p>ここでは各展示室の記録を表示します。操作するにはブラウザでJavaScriptを有効にしてください。</p><!--STILLS--></div></noscript>
+<script type="application/json" id="data"><!--CATALOG--></script><script>/*SCRIPT*/</script>
+</body></html>

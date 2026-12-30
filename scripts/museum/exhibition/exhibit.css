@@ -1,0 +1,311 @@
+body {
+	background: #faf6e9;
+	font: 16px / 1.9 system-ui;
+	color: #254f45;
+}
+main,
+dialog {
+	margin: auto;
+	width: min(92%, 780px);
+	box-sizing: border-box;
+}
+main {
+	padding-block: 28px;
+}
+main > nav {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(122px, 1fr));
+	gap: 5px;
+}
+main > nav a {
+	background: #245448;
+	color: white;
+	padding: 10px;
+	text-align: center;
+	text-decoration: none;
+}
+article {
+	border-top: 1px solid #c5bfa8;
+	padding: 24px 0;
+	display: flow-root;
+}
+section {
+	margin-top: 48px;
+}
+article img {
+	width: 100%;
+	display: block;
+	max-height: 48vh;
+	object-fit: contain;
+}
+article figure {
+	width: min(44%, 270px);
+	float: left;
+	margin: 0 24px 10px 0;
+}
+article h3 {
+	font: 600 1.45rem / 1.5 serif;
+	margin: 8px 0;
+}
+article p {
+	margin: 8px 0 12px;
+}
+a {
+	color: #245844;
+	text-underline-offset: 0.22em;
+}
+article a {
+	display: inline-block;
+	margin-right: 1em;
+}
+article small {
+	color: #94472c;
+}
+dialog {
+	color: inherit;
+	background: #fcf6e8;
+	border: 0;
+	border-radius: 14px;
+	padding: 24px;
+	max-height: 90dvh;
+}
+dialog::backdrop {
+	background: #1c231d99;
+}
+dialog button {
+	background: #254f45;
+	color: white;
+	padding: 10px 16px;
+	border-radius: 8px;
+	border: none;
+	font: 600 14px system-ui;
+	cursor: pointer;
+}
+dialog form {
+	position: sticky;
+	top: 0;
+	z-index: 2;
+	float: right;
+}
+dialog article {
+	border: 0;
+	padding: 0;
+}
+.studio {
+	margin: 0 0 14px;
+}
+.turntable {
+	height: min(48dvh, 510px);
+	background: radial-gradient(ellipse at 50% 24%, #596375, #1d2732 90%);
+	border-radius: 9px;
+	touch-action: none;
+	cursor: grab;
+	overflow: hidden;
+}
+.turntable canvas {
+	width: 100%;
+	height: 100%;
+	display: block;
+}
+.studio > div + div {
+	display: flex;
+	gap: 5px;
+	margin-top: 9px;
+}
+.studio button {
+	flex: 1;
+	padding: 10px 1px;
+}
+#walk .photo {
+	background: #fff9e9;
+	box-shadow: inset 0 0 50px #a7804422;
+}
+#walk .photo img {
+	padding: 22px;
+	filter: drop-shadow(4px 7px 7px #2c24193b);
+}
+#walk .text strong {
+	line-height: 1.45;
+}
+#walk .text small {
+	line-height: 1.35;
+}
+@media (max-width: 540px) {
+	#walk .bar {
+		font-size: 12px;
+		padding: 10px 7px;
+	}
+	#walk .foot select {
+		max-width: 31vw;
+	}
+	#walk .foot a,
+	#walk .foot select {
+		font-size: 12px;
+		padding: 4px;
+	}
+	#walk .step button {
+		padding: 9px !important;
+	}
+	#walk .text small {
+		font-size: 11px;
+	}
+	#walk .foot {
+		gap: 0;
+	}
+	#walk .dock {
+		gap: 5px;
+	}
+	dialog {
+		padding: 12px;
+	}
+	article figure {
+		width: 100%;
+		margin: 0 0 8px;
+		float: none;
+	}
+}
+@media (max-width: 370px) {
+	#walk .bar {
+		display: none;
+	}
+	#walk nav {
+		justify-content: center;
+	}
+	#walk .foot select {
+		max-width: 45vw;
+	}
+}
+dialog .open-model {
+	display: none;
+}
+[data-voice][hidden],
+.filters[hidden] {
+	display: none;
+}
+[data-voice] {
+	scroll-margin-top: 1rem;
+}
+.entry {
+	background: #fffdf7;
+	border-left: 3px solid #ad673e;
+	padding: 14px 18px;
+	margin-block: 14px;
+}
+.entry b {
+	margin-right: 10px;
+}
+.entry small {
+	display: inline-block;
+}
+.entry[data-member="坂元葉月"] {
+	border-color: #d6af3f;
+}
+.entry[data-member="廣川奈々聖"] {
+	border-color: #639b67;
+}
+.entry[data-member="松田美里"] {
+	border-color: #9981af;
+}
+.entry[data-member="三品瑠香"] {
+	border-color: #c96370;
+}
+.entry[data-member="小玉梨々華"] {
+	border-color: #6fa7bb;
+}
+[data-voice] details {
+	margin-block: 14px;
+}
+[data-voice] details a {
+	display: block;
+}
+.reader {
+	width: min(94%, 930px);
+}
+.reader header {
+	background: #204c40;
+	color: #fffaf0;
+	padding: clamp(18px, 4vw, 42px);
+	border-top: 5px solid #cea865;
+}
+.reader header a {
+	color: #fff9e9;
+	font-size: 0.9rem;
+}
+.reader header small {
+	color: #ffdda7;
+	letter-spacing: 0.09em;
+}
+.reader h1,
+.reader h2 {
+	font-family: serif;
+	line-height: 1.5;
+	margin: 10px 0;
+	text-wrap: pretty;
+}
+.reader h1 {
+	font-size: clamp(1.8rem, 5vw, 2.6rem);
+}
+.reader h2 {
+	font-size: clamp(1.3rem, 4vw, 1.7rem);
+}
+.reader .note,
+.reader .top {
+	color: #556457;
+	font-size: 0.9rem;
+}
+.reader .filters,
+.reader .related {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 6px 16px;
+	margin: 10px 0 20px;
+}
+.reader .filters[hidden] {
+	display: none;
+}
+.reader select {
+	font: inherit;
+	color: inherit;
+	background: #fffcf5;
+	padding: 10px 16px;
+	border: 1px solid #94a797;
+	border-radius: 6px;
+	max-width: 100%;
+}
+.reader .letters {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+	gap: 14px;
+	margin-block: 18px;
+}
+.reader .entry {
+	margin: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: start;
+}
+.reader .entry a {
+	margin-top: auto;
+	font-size: 0.92rem;
+}
+.reader article:target {
+	border-top: 3px solid #b16432;
+}
+.reader article[data-pair] .entry:first-child {
+	background: #e5efe9;
+}
+.reader article a {
+	margin-right: 0;
+}
+
+dialog article[data-voice] {
+	display: block;
+}
+dialog article[data-voice] h3 {
+	clear: both;
+	padding-top: 10px;
+}
+dialog article[data-voice] details {
+	font-size: 0.93rem;
+}

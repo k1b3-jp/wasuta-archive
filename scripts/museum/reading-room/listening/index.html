@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>衣装と音でたどる、わーすたの10年</title>
+<!--styles-->
+</head>
+<body>
+<header>
+	<div class="mast">
+		<div class="logo" aria-hidden="true"><i></i></div>
+		<h1>わーすたの10年 <span>衣装と音の写真帖</span></h1>
+		<small>非公式・編集プレビュー</small>
+		<button id="toc">目次を開く</button>
+	</div>
+	<nav aria-label="展示室を選ぶ"></nav>
+</header>
+<main>
+	<div class="strap"><span id="room"></span><span id="number"></span></div>
+	<div class="spread">
+		<div>
+			<div class="board" id="photos"></div>
+			<div class="rail" id="rail"></div>
+			<div id="wardrobe"></div>
+		</div>
+		<section aria-labelledby="title">
+			<div class="date" id="date"></div>
+			<h2 id="title" tabindex="-1"></h2>
+			<p id="text"></p>
+			<div class="sound">
+				<h3><span aria-hidden="true">♫</span> 聴きどころ</h3>
+				<p id="listen"></p>
+				<div id="songs"></div>
+				<div id="player"></div>
+				<small>曲を選ぶと Apple Music のプレーヤーを読み込みます。再生できない場合は ↗ から配信先へ。</small>
+			</div>
+		</section>
+	</div>
+	<div class="pagination"><a id="prev"></a><a id="next"></a></div>
+	<h3>展示資料</h3>
+	<div class="sources" id="sources"></div>
+</main>
+<footer>写真は公式ジャケットを配信元から表示しています。衣装名は公式衣装博物館の公開目録に基づきます。関連衣装の掲載日は初着用日を示しません。リンク先には会員向けの記事もあります。写真・音源の権利は各権利者に帰属します。</footer>
+<dialog id="index" aria-label="展示の目次"><button class="close">閉じる ×</button><h2>展示の目次</h2><div id="entries"></div></dialog>
+<dialog id="zoom" aria-label="写真を拡大"><button class="close">閉じる ×</button><button id="enlarge" aria-pressed="false">衣装をさらに拡大 ＋</button><div id="print"></div><div class="arrows"><button id="left" aria-label="前の写真">←</button><span id="position"></span><button id="right" aria-label="次の写真">→</button></div></dialog>
+<script type="application/json" id="data"><!--exhibits--></script>
+<!--player-->
+</body>
+</html>
