@@ -57,3 +57,6 @@ next-env.d.ts
 
 # Local Blender helper imports
 /scripts/museum/**/__pycache__/
+
+# Blender autosaves
+/assets/museum/blender/*.blend[0-9]*

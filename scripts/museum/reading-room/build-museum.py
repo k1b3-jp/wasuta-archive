@@ -123,6 +123,21 @@ def bay():
     box(-4.28,1.225,0,.13,.20,1.82,wood)
     box(-4.20,1.225,0,.04,.16,1.77,gold)
 bay()
+# Corner inlays face the aisle, clear of the artwork and its gold inner lip.
+for s in (-1,1):
+    for end in (-1,1):
+        y=2.48+end*1.035
+        z=s*1.47
+        panel([(-4.234,y,z),(-4.234,y-end*.18,z),(-4.234,y,z-s*.18)],gold)
+        ball(-4.205,y-end*.032,z-s*.032,.024,.03,.03,cream,8)
+    for i in range(8):
+        z=-1.64+i*.47
+        box(s*4.38,.55,z,.035,.64,.012,gold)
+    for k in range(6):
+        x=2.25*s
+        z=-1.58+k*.60
+        panel([(x-.152,.004,z),(x,.004,z-.21),(x+.152,.004,z),(x,.004,z+.21)],"ce9466")
+        panel([(x-.087,.005,z),(x,.005,z-.15),(x+.087,.005,z),(x,.005,z+.15)],"f5d6a6")
 finish("Bay")
 
 # One freestanding arch. Solid spandrels fill the opening above its curved moulding.
@@ -152,6 +167,37 @@ for i in range(40):
 for x in (-1.25,1.25):rod((x,5.35,.82),(x,4.46,.82),.018,gold)
 for w,h,z,c in [(3.95,.96,.82,wood),(3.87,.89,.86,gold),(3.80,.81,.91,green)]:
     box(0,4.31,z,w,h,.085,c)
+# Fluted liners, diamond inlays and a brass fan around the arch.
+for side in (-1,1):
+    for i in range(-2,3):
+        x=side*(2.22+i*.069)
+        rod((x,.44,.46),(x,2.55,.46),.023,honey if i%2 else gold,n=8)
+    for x in (2.68,3.25,3.82):
+        box(side*x,.58,.315,.51,.75,.045,oak)
+        box(side*x,.58,.348,.482,.714,.04,gold)
+        box(side*x,.58,.38,.45,.68,.038,green)
+        panel([(side*x,.82,.41),(side*x+.136,.58,.41),(side*x,.34,.41),(side*x-.136,.58,.41)],sage)
+        ball(side*x,.58,.421,.05,.05,.035,gold,10)
+    for x in (2.65,3.85):
+        box(side*x,2.64,.24,.038,2.95,.08,honey)
+        box(side*x,2.64,.29,.014,2.95,.024,pearl)
+    for y in (1.1,4.13,4.2):
+        box(side*3.25,y,.25,1.3,.045,.075,gold)
+    for j in range(12):
+        a=j*pi/6
+        rod((side*3.25+.155*cos(a),2.43,.68+.155*sin(a)),
+            (side*3.25+.102*cos(a),2.86,.68+.102*sin(a)),.009,oak,n=6)
+    for j in range(8):
+        a=j*pi/4
+        u=side*3.25
+        panel([(u+.05*cos(a),3.60+.05*sin(a),.29),
+               (u+.18*cos(a+.29),3.60+.18*sin(a+.29),.29),
+               (u+.36*cos(a),3.60+.36*sin(a),.29),
+               (u+.18*cos(a-.29),3.60+.18*sin(a-.29),.29)],green if j%2 else rust)
+    ball(side*3.25,3.6,.31,.09,.09,.035,gold)
+for i in range(37):
+    x,y,z=xy(pi*i/36,2.12,.556)
+    ball(x,y,z,.045,.045,.034,gold,8)
 finish("Portal")
 
 # Pendant, upholstered bench, ceramic planters and hand-modelled cat.
@@ -160,12 +206,26 @@ rod((0,4.36,0),(0,4.12,0),.075,gold,.24)
 rod((0,4.13,0),(0,3.85,0),.24,cream,.40,20)
 rod((0,3.88,0),(0,3.83,0),.41,gold,.41,20)
 ball(0,3.84,0,.25,.12,.25,pearl)
+for i in range(16):
+    a=i*pi/8
+    rod((.245*sin(a),4.13,.245*cos(a)),(.405*sin(a),3.86,.405*cos(a)),.009,honey,n=6)
+    ball(.39*sin(a),3.80,.39*cos(a),.023,.045,.023,gold,8)
 finish("Lamp")
 for x in (-.34,.34):
     for z in (-.85,.85):box(x,.24,z,.115,.48,.13,wood)
 box(0,.46,0,.98,.15,2.24,oak)
 box(0,.59,0,.94,.16,2.19,"547e66")
 box(0,.52,0,.96,.025,2.21,gold)
+for s in (-1,1):
+    for z in (-.85,.85):
+        ball(.34*s,.18,z,.10,.072,.1,gold,10)
+    for z in (-.7,-.23,.23,.7):
+        ball(.23*s,.67,z,.033,.012,.033,honey,8)
+    for z in (-1.04,1.04):
+        rod((s*.39,.52,z),(s*.39,.83,z),.042,wood)
+        ball(s*.39,.845,z,.067,.067,.067,gold,12)
+for z in (-1.04,1.04):
+    rod((-.39,.83,z),(.39,.83,z),.052,oak)
 finish("Bench")
 rod((0,.04,0),(0,.7,0),.31,"c76d4b",.43,16)
 rod((0,.60,0),(0,.73,0),.46,honey,.46,16)
@@ -203,6 +263,14 @@ for s in (-1,1):
     rod((s*.064,1.187,.522),(s*.11,1.211,.517),.012,ink)
     ball(s*.397,.65,.31,.147,.21,.15,fur)
 ball(0,1.275,.53,.057,.042,.03,ink)
+for s in (-1,1):
+    for j in (-1,0,1):
+        ball(.27*s+.093*j,.112,.338-.025*abs(j),.055,.065,.049,"f5cf9b",10)
+    for j in range(2):
+        rod((.55*s,1.4+j*.075,.301),(.45*s,1.39+j*.075,.388),.025,"b66b3a",.005,8)
+for i in (-1,0,1):
+    rod((.13*i,1.806,.274),(.10*i,1.643,.442),.04,"bd6f37",.005,8)
+ball(0,.825,.581,.043,.043,.016,"fff0b2",12)
 finish("Cat")
 box(0,2.7,0,9,5.4,.18,"f0d8b5")
 box(0,2.37,.13,4.7,2.78,.22,wood)

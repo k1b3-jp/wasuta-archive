@@ -128,6 +128,43 @@
 		base.after(card);
 		tails[group] = card;
 	}
+	// Keep X selections beside their original anchors and add a photo sequence
+	// at the beginning of each room, before the tour enumerates the stations.
+	const program = JSON.parse(
+		document.getElementById("listening-data").textContent,
+	);
+	for (const item of program.reverse()) {
+		const first = document.getElementById(item.room)?.querySelector("article");
+		if (!first) continue;
+		const card = node("article", "");
+		card.id = "listening-" + item.id;
+		card.dataset.kind = "music";
+		card.dataset.listening = "/listening/#" + item.id;
+		const figure = node("figure", "");
+		figure.className = "exhibit-photo";
+		figure.hidden = true;
+		const img = new Image();
+		img.alt = item.photo.caption;
+		img.src = item.photo.url;
+		figure.append(img);
+		const details = node("details", "");
+		details.append(
+			node("summary", "写真帖と出典"),
+			link("写真を見比べて聴く ↗", card.dataset.listening),
+			link("公式ジャケット ↗", item.photo.sourceUrl),
+		);
+		card.append(
+			node("small", item.photo.releaseDate + "　衣装と音の写真帖"),
+			node("h3", item.title),
+			figure,
+			node("p", item.text),
+			details,
+		);
+		first.before(card);
+	}
+	document
+		.querySelector(".hero nav")
+		.append(link("衣装と音の写真帖 ↗", "/listening/"));
 	const entry = link("X史料を探す →", "/");
 	document.querySelector(".hero nav").append(entry);
 	document

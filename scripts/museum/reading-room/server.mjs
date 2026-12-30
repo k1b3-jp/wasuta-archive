@@ -2,6 +2,7 @@ import { createServer } from "node:http";
 import { readFile, access } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { BadRequest, catalog, search, selections, change } from "./db.mjs";
+import { player, render, wallData } from "./listening/build.mjs";
 
 const local = new URL("../../../.local/museum/", import.meta.url);
 const host = "127.0.0.1:4317";
@@ -32,7 +33,7 @@ async function exhibition(tour) {
 	const rows = JSON.stringify(await selections()).replaceAll("<", "\\u003c");
 	const page =
 		html.slice(0, start) +
-		`<script type="application/json" id="selections">${rows}</script><script src="/wall.js"></script>` +
+		`<script type="application/json" id="selections">${rows}</script><script type="application/json" id="listening-data">${wallData}</script><script src="/wall.js"></script>` +
 		html.slice(start);
 	if (!tour) return page;
 	return page
@@ -56,7 +57,7 @@ async function handle(req, res) {
 	res.setHeader("Cross-Origin-Resource-Policy", "same-origin");
 	res.setHeader(
 		"Content-Security-Policy",
-		`default-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' ${["/gallery/", "/visit/"].includes(req.url) ? "'unsafe-inline'" : ""}; connect-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://stat.ameba.jp https://img.imageimg.net https://tws-tws.com`,
+		`default-src 'none'; ${req.url === "/listening/" ? "frame-src https://embed.music.apple.com;" : ""} base-uri 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' ${["/gallery/", "/visit/"].includes(req.url) ? "'unsafe-inline'" : ""}; connect-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://stat.ameba.jp https://img.imageimg.net https://tws-tws.com`,
 	);
 	if (
 		req.socket.remoteAddress !== "127.0.0.1" ||
@@ -67,6 +68,10 @@ async function handle(req, res) {
 	)
 		return send(403);
 	if (req.method === "GET") {
+		if (req.url === "/listening/")
+			return send(200, await render(), "text/html");
+		if (req.url === "/listening/player.js")
+			return send(200, player, "text/javascript");
 		if (req.url === "/")
 			return send(
 				200,

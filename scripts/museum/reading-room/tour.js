@@ -5,6 +5,7 @@ import {
 	CSS3DRenderer,
 } from "/visit/addons/renderers/CSS3DRenderer.js";
 
+const exhibition = window.museumExhibition;
 const sections = [...document.querySelectorAll("section[id]")];
 const walk = document.createElement("div");
 walk.id = "walk";
@@ -94,6 +95,16 @@ function lines(c, text, x, y, width, lineHeight, limit) {
 function printCard(card, room) {
 	const text = card.querySelector("p").textContent;
 	const title = card.querySelector("h3").textContent.replace(/\s+/g, " ");
+	if (card.dataset.listening)
+		return canvas(550, 355, (c) => {
+			c.fillStyle = "#fff4d9";
+			c.fillRect(0, 0, 550, 355);
+			c.fillStyle = colors[room];
+			c.font = "bold 29px " + serif;
+			lines(c, title, 33, 94, 484, 38, 2);
+			c.font = "20px " + serif;
+			lines(c, text, 33, 194, 484, 32, 4);
+		});
 	return canvas(1100, 710, (c, w, h) => {
 		c.fillStyle = "#fff5db";
 		c.fillRect(0, 0, w, h);
@@ -119,6 +130,19 @@ function mountCard(card, room, side, z) {
 		heading: card.querySelector("h3").textContent.replace(/\s+/g, " "),
 		key: card.id || "piece-" + stops.length,
 	};
+	if (exhibition && card.hasAttribute("data-dress")) {
+		exhibition.installDress({
+			stop,
+			scene,
+			objects,
+			shadow,
+			sign,
+			canvas,
+			clickables,
+			stops,
+		});
+		return;
+	}
 	const face = sign(
 		2.69,
 		1.79,
@@ -373,6 +397,11 @@ function go(n) {
 				? "次へ →"
 				: "入室する →";
 	$("#read").hidden = !stop.card;
+	$("#read").textContent = stop.card?.hasAttribute("data-dress")
+		? "回して見る"
+		: stop.card?.dataset.listening
+			? "見て聴く ↗"
+			: "資料を読む";
 	$(".links").replaceChildren(
 		...(stop.refs || []).slice(0, 2).map((source, i) => {
 			const a = source.cloneNode(false);
@@ -389,7 +418,13 @@ function go(n) {
 	history.replaceState(null, "", "#" + stop.key);
 }
 function read() {
-	stops[index].card?.querySelector("button")?.click();
+	const card = stops[index].card;
+	if (card?.dataset.listening) {
+		window.open(card.dataset.listening, "_blank", "noopener,noreferrer");
+		return;
+	}
+	if (exhibition) return exhibition.readExhibit(stops[index]);
+	card?.querySelector("button")?.click();
 }
 function controls(renderer) {
 	$("#backward").onclick = () => go(index - 1);
@@ -543,14 +578,23 @@ async function start() {
 			dirty = true;
 			return a + (b - a) * factor;
 		}
-		const distance = phone ? 4.95 : 3.55;
+		const distance = stop.card?.hasAttribute("data-dress")
+			? phone
+				? 5.92
+				: 5.38
+			: phone
+				? 4.95
+				: 3.55;
 		const target = side * (Math.PI / 2 - 0.075) + turn;
 		yaw = move(yaw, target);
 		pitch = move(
 			pitch,
 			(side ? 0.046 : stop.year ? 0.083 : 0.08) + (phone ? 0.04 : 0) + tilt,
 		);
-		y = move(y, side ? 2.12 : 1.72);
+		y = move(
+			y,
+			stop.card?.hasAttribute("data-dress") ? 1.53 : side ? 2.12 : 1.72,
+		);
 		x = move(x, side * (distance - 4.18));
 		z = move(z, stop.z + (side ? distance * 0.075 : 0));
 		fov = move(
@@ -570,6 +614,10 @@ async function start() {
 		camera.rotation.set(pitch, yaw, 0, "YXZ");
 		for (const o of objects) {
 			const distance = Math.abs(o.position.z - z);
+			if (o.userData.dress) {
+				o.visible = distance < 10;
+				continue;
+			}
 			o.visible = o.isCSS3DObject
 				? distance < 5.4 && Math.abs(Math.sin(yaw)) > 0.6
 				: distance < 34;
